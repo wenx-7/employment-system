@@ -1,0 +1,70 @@
+#===================================================
+# Docker Compose 编排文件
+# ---------------------------------------------------
+# 一键启动三个服务：MySQL + Flask 后端 + Vue 前端 (Nginx)
+# 启动命令：docker-compose up -d --build
+# ===================================================
+version: "3.9"
+
+services:
+  #===== MySQL 数据库 =====
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: employment_db
+      MYSQL_ROOT_PASSWORD: CxsfXy2024!
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app_network
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===== Flask 后端 =====
+  backend:
+    build: ./backend
+    restart: always
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: employment_db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: CxsfXy2024!
+      SECRET_KEY: cxxy-employment-secret-key-2024
+      JWT_SECRET_KEY: cxxy-jwt-secret-2024
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_API_URL: ${AI_API_URL:-https://api.openai.com/v1/chat/completions}
+      AI_MODEL: ${AI_MODEL:-gpt-3.5-turbo}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    networks:
+      - app_network
+
+  # ===== Vue 前端（Nginx 静态托管） =====
+  frontend:
+    build: ./frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app_network
+
+volumes:
+  mysql_data:
+
+networks:
+  app_network:
+    driver: bridge

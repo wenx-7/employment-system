@@ -1,0 +1,29 @@
+# 项目根目录 .gitignore
+
+# 后端
+backend/__pycache__/
+backend/*.pyc
+backend/.env
+backend/instance/
+backend/config.py
+
+# 前端
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# Docker
+*.log
+*.pid
+*.seed
+*.pid.lock
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
